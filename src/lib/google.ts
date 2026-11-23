@@ -1,7 +1,8 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 import { urlPanel } from "@/lib/config";
 import { sql } from "@/lib/db";
-import type { Ocupado } from "@/lib/disponibilidad";
+import { diasCompletosOcupados, type EventoCalendario, type Ocupado } from "@/lib/disponibilidad";
+import { registrarError } from "@/lib/errores";
 
 // Las direcciones se pueden cambiar por variable de entorno solo para probar en local.
 const OAUTH = () => process.env.GOOGLE_OAUTH_BASE ?? "https://oauth2.googleapis.com";
@@ -128,7 +129,39 @@ export async function ocupadosEntre(desde: Date, hasta: Date): Promise<Ocupado[]
     items: [{ id: calendario }],
   })) as { calendars?: Record<string, { busy?: { start: string; end: string }[] }> };
   const busy = j.calendars?.[calendario]?.busy ?? [];
-  return busy.map((b) => ({ inicio: new Date(b.start), fin: new Date(b.end) }));
+  const ocupados: Ocupado[] = busy.map((b) => ({ inicio: new Date(b.start), fin: new Date(b.end) }));
+  // freeBusy no cuenta los eventos de todo el día marcados como «libres»: se leen aparte y bloquean el día entero.
+  try {
+    ocupados.push(...diasCompletosOcupados(await eventosEntre(token, calendario, desde, hasta)));
+  } catch (e) {
+    await registrarError("google", e, { paso: "leer los eventos de todo el día" }).catch(() => undefined);
+  }
+  return ocupados;
+}
+
+async function eventosEntre(token: string, calendario: string, desde: Date, hasta: Date): Promise<EventoCalendario[]> {
+  const todos: EventoCalendario[] = [];
+  let pagina = "";
+  for (let i = 0; i < 4; i++) {
+    const q = new URLSearchParams({
+      timeMin: desde.toISOString(),
+      timeMax: hasta.toISOString(),
+      singleEvents: "true",
+      maxResults: "250",
+      fields: "nextPageToken,items(status,eventType,start,end)",
+    });
+    if (pagina) q.set("pageToken", pagina);
+    const r = await fetch(`${API()}/calendar/v3/calendars/${encodeURIComponent(calendario)}/events?${q}`, {
+      headers: { authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!r.ok) throw new Error(`Google API ${r.status} al leer los eventos`);
+    const j = (await r.json()) as { items?: EventoCalendario[]; nextPageToken?: string };
+    todos.push(...(j.items ?? []));
+    if (!j.nextPageToken) break;
+    pagina = j.nextPageToken;
+  }
+  return todos;
 }
 
 export async function crearEvento(d: { titulo: string; descripcion: string; inicio: Date; fin: Date; invitado: string; peticion: string; colorId?: string }) {

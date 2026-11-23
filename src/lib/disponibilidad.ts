@@ -47,6 +47,30 @@ export function madridAUtc(y: number, m: number, d: number, h: number, mi: numbe
   return new Date(t);
 }
 
+// Un evento de todo el día bloquea ese día entero (aunque Google lo marque como «libre»): con una formación o un evento así no se puede
+// atender una llamada. Se ignoran los cumpleaños y los lugares de trabajo, que no ocupan el día.
+export type EventoCalendario = {
+  status?: string;
+  eventType?: string;
+  start?: { date?: string; dateTime?: string };
+  end?: { date?: string; dateTime?: string };
+};
+
+export function diasCompletosOcupados(eventos: EventoCalendario[]): Ocupado[] {
+  const ocupados: Ocupado[] = [];
+  const partes = (s: string) => /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  for (const e of eventos) {
+    if (e.status === "cancelled" || e.eventType === "birthday" || e.eventType === "workingLocation") continue;
+    const ini = e.start?.date && !e.start.dateTime ? partes(e.start.date) : null;
+    if (!ini) continue;
+    const inicio = madridAUtc(+ini[1], +ini[2], +ini[3], 0, 0);
+    const fin = e.end?.date ? partes(e.end.date) : null; // la fecha final de un evento de todo el día no se incluye
+    const finUtc = fin ? madridAUtc(+fin[1], +fin[2], +fin[3], 0, 0) : new Date(inicio.getTime() + DIA);
+    ocupados.push({ inicio, fin: finUtc > inicio ? finUtc : new Date(inicio.getTime() + DIA) });
+  }
+  return ocupados;
+}
+
 const clave = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
 // Huecos libres de un día concreto (y, m, d en España).
