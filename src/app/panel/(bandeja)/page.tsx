@@ -82,12 +82,13 @@ export default async function Lista({ searchParams }: { searchParams: Promise<Pa
   const vistaSql = sql()`(
     ${f.vista}::text is null
     or (${f.vista}::text = 'casos_exito' and fi.caso_exito)
+    -- Una llamada agendada se ve siempre, también la de un cliente anterior que ha pedido hablar contigo.
+    or (${f.vista}::text = 'agendadas' and fi.reserva_at is not null and fi.fase not in ('vendido', 'no_vendido', 'descartado'))
     or (fi.origen = 'sistema' and (
          (${f.vista}::text = 'sin_contactar' and ${SIN_CONTACTAR})
       or (${f.vista}::text = 'por_enviar' and fi.propuesta_estado in ('pendiente', 'no_enviada', 'incierto') and fi.fase not in ('vendido', 'no_vendido', 'descartado') and not ${SIN_PROPUESTA_POR_CAMPANA})
       or (${f.vista}::text = 'sin_agendar' and fi.reserva_at is null and f.ruta is distinct from 'asesoria'
           and fi.propuesta_estado in ('enviada', 'manual') and fi.fase not in ('vendido', 'no_vendido', 'descartado'))
-      or (${f.vista}::text = 'agendadas' and fi.reserva_at is not null and fi.fase not in ('vendido', 'no_vendido', 'descartado'))
       or (${f.vista}::text = 'vendidos' and fi.fase = 'vendido')
       or (${f.vista}::text = 'no_vendidos' and fi.fase = 'no_vendido')
     ))

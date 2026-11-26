@@ -19,7 +19,7 @@ export async function GET() {
                              and not exists (select 1 from setter.eventos z where z.persona_id = fi.persona_id and z.tipo = 'propuesta_omitida' and z.datos ->> 'motivo' = 'campaña con su propio seguimiento'))::int as por_enviar,
           count(*) filter (where fi.origen = 'sistema' and fi.reserva_at is null and f.ruta is distinct from 'asesoria' and fi.propuesta_estado in ('enviada', 'manual')
                              and fi.fase not in ('vendido', 'no_vendido', 'descartado'))::int as sin_agendar,
-          count(*) filter (where fi.origen = 'sistema' and fi.reserva_at is not null and fi.fase not in ('vendido', 'no_vendido', 'descartado'))::int as agendadas,
+          count(*) filter (where fi.reserva_at is not null and fi.fase not in ('vendido', 'no_vendido', 'descartado'))::int as agendadas,
           count(*) filter (where fi.origen = 'sistema' and fi.fase = 'vendido')::int as vendidos,
           count(*) filter (where fi.caso_exito)::int as casos_exito,
           count(*) filter (where fi.origen = 'sistema' and fi.fase = 'no_vendido')::int as no_vendidos,
