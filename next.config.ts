@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Enlace corto para la biografía de Instagram: /acceso abre el formulario marcado como «bio».
+  // Temporal (no permanente) para poder cambiar el nombre o el destino más adelante.
+  async redirects() {
+    return [{ source: "/acceso", destination: "/guia?v=bio", permanent: false }];
+  },
   async headers() {
     return [
       {
