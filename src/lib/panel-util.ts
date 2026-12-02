@@ -63,9 +63,9 @@ export const NOMBRE_ORIGEN_LEAD: Record<OrigenLead, string> = {
 };
 
 // Por dónde llegó el lead: una historia, un reel o vídeo, o ninguno de los dos (chat directo, web).
-export const VIAS = ["historia", "reel", "otros"] as const;
+export const VIAS = ["historia", "reel", "bio", "otros"] as const;
 export type Via = (typeof VIAS)[number];
-export const NOMBRE_VIA: Record<Via, string> = { historia: "Historias", reel: "Reels y vídeos", otros: "Sin vídeo ni historia" };
+export const NOMBRE_VIA: Record<Via, string> = { historia: "Historias", reel: "Reels y vídeos", bio: "Enlace de la bio", otros: "Sin vídeo ni historia" };
 // Cómo se llama cada tipo de lead en el menú.
 export const NOMBRE_LEADS_RUTA: Record<Ruta, string> = {
   asesoria: "Leads de asesoría",

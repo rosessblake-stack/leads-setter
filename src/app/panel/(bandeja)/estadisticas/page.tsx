@@ -32,7 +32,7 @@ export default async function Estadisticas() {
       where fi.origen = 'sistema'
       group by f.ruta order by leads desc`;
     const porVideo = await sql()`
-      select case when v.codigo is null then null when v.formato = 'historia' then 'Historia ' || v.codigo else 'Vídeo ' || v.codigo end as clave,
+      select case when v.codigo is null then null when v.formato = 'historia' then 'Historia ' || v.codigo when v.formato = 'bio' then 'Bio' else 'Vídeo ' || v.codigo end as clave,
              count(*)::int as leads,
              count(*) filter (where fi.propuesta_estado in ('enviada', 'manual'))::int as contactados,
              count(*) filter (where fi.reserva_at is not null)::int as con_llamada,

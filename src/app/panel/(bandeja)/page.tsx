@@ -103,7 +103,8 @@ export default async function Lista({ searchParams }: { searchParams: Promise<Pa
   // Por dónde llegó: historia (formato «historia»), reel o vídeo (cualquier otro vídeo) o ninguno de los dos.
   const viaSql = sql()`(${f.via}::text is null
     or (${f.via}::text = 'historia' and v.formato = 'historia')
-    or (${f.via}::text = 'reel' and v.id is not null and v.formato is distinct from 'historia')
+    or (${f.via}::text = 'reel' and v.id is not null and v.formato is distinct from 'historia' and v.formato is distinct from 'bio')
+    or (${f.via}::text = 'bio' and v.formato = 'bio')
     or (${f.via}::text = 'otros' and v.id is null))`;
   const filtrosSql = sql()`
     ${baseSql}

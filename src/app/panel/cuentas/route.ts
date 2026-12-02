@@ -29,7 +29,7 @@ export async function GET() {
     // Cuántos leads hay de cada tipo (ruta) y por dónde llegaron (historia, reel u otros), para el menú de la izquierda.
     const tipos = await intentar(
       () => sql()`
-        select f.ruta, case when v.id is null then 'otros' when v.formato = 'historia' then 'historia' else 'reel' end as via, count(*)::int as n
+        select f.ruta, case when v.id is null then 'otros' when v.formato = 'historia' then 'historia' when v.formato = 'bio' then 'bio' else 'reel' end as via, count(*)::int as n
         from setter.fichas fi join setter.formularios f on f.id = fi.formulario_id left join setter.videos v on v.id = f.video_id
         group by 1, 2`,
     );

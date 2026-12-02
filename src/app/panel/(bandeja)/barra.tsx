@@ -17,6 +17,7 @@ const VIAS = [
   { via: null, texto: "Todos" },
   { via: "historia", texto: "Historias" },
   { via: "reel", texto: "Reels y vídeos" },
+  { via: "bio", texto: "Enlace de la bio" },
   { via: "otros", texto: "Sin vídeo ni historia" },
 ] as const;
 

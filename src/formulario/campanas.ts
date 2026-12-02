@@ -32,7 +32,11 @@ export const CAMPANAS: Record<string, Campana> = {
 };
 
 // «Historia» si viene de una campaña de historia; «Vídeo» si viene de un reel o vídeo.
+// El enlace de la biografía de Instagram usa el código «bio» (y formato «bio» en la tabla de vídeos).
+export const CODIGO_BIO = "bio";
+
 export function etiquetaOrigen(codigo: string | null | undefined, formato?: string | null): string {
+  if (formato === "bio" || codigo === CODIGO_BIO) return "Bio";
   return formato === "historia" || campanaDe(codigo) ? "Historia" : "Vídeo";
 }
 
