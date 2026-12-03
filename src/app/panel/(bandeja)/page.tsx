@@ -83,6 +83,8 @@ export default async function Lista({ searchParams }: { searchParams: Promise<Pa
     ${f.vista}::text is null
     or (${f.vista}::text = 'casos_exito' and fi.caso_exito)
     -- Una llamada agendada se ve siempre, también la de un cliente anterior que ha pedido hablar contigo.
+    -- Pre-reservado: ha pagado una reserva mínima y tiene fechas guardadas, pero todavía no cuenta como venta.
+    or (${f.vista}::text = 'pre_reservados' and fi.cierre_posible_nota ilike 'Pre-reservado%' and fi.fase not in ('vendido', 'no_vendido', 'descartado'))
     or (${f.vista}::text = 'agendadas' and fi.reserva_at is not null and fi.fase not in ('vendido', 'no_vendido', 'descartado'))
     or (fi.origen = 'sistema' and (
          (${f.vista}::text = 'sin_contactar' and ${SIN_CONTACTAR})

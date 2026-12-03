@@ -146,7 +146,7 @@ export default async function Ficha({
           {r.origen === "historico" && <span className="chip">Cliente anterior</span>}
           {r.caso_exito && <span className="chip ok">Caso de éxito</span>}
           {r.cierre_posible_at && fase !== "vendido" && fase !== "no_vendido" && (
-            <span className="chip av" title={r.cierre_posible_nota ?? undefined}>Posible cierre · {fechaCorta(`${r.cierre_posible_at}T12:00:00Z`).split(",")[0]}</span>
+            <span className="chip av" title={r.cierre_posible_nota ?? undefined}>{r.cierre_posible_nota?.startsWith("Pre-reservado") ? "Pre-reservado" : "Posible cierre"} · {fechaCorta(`${r.cierre_posible_at}T12:00:00Z`).split(",")[0]}</span>
           )}
           {r.video_codigo && <span className="chip">{etiquetaOrigen(r.video_codigo, r.video_formato)} {r.video_codigo}</span>}
           <span className="chip">{fechaCorta(r.creado_at)}</span>
