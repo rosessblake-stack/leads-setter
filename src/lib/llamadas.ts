@@ -191,9 +191,10 @@ export async function procesarLlamadas(): Promise<number> {
           await tx`insert into setter.notas (ficha_id, texto) values (${r.ficha_id}, ${texto})`;
         }
         if (a.resultado !== "no_celebrada") {
+          // Una pre-reserva marcada a mano (reserva mínima pagada) no se borra por lo que diga el análisis de la llamada.
           await tx`update setter.fichas set puntuacion = ${a.puntuacion},
-                   cierre_posible_at = ${a.resultado === "posible_cierre" ? a.fecha_seguimiento : null},
-                   cierre_posible_nota = ${a.resultado === "posible_cierre" ? a.proximo_paso || null : null}
+                   cierre_posible_at = case when cierre_posible_nota ilike 'Pre-reservado%' then cierre_posible_at else ${a.resultado === "posible_cierre" ? a.fecha_seguimiento : null} end,
+                   cierre_posible_nota = case when cierre_posible_nota ilike 'Pre-reservado%' then cierre_posible_nota else ${a.resultado === "posible_cierre" ? a.proximo_paso || null : null} end
                    where id = ${r.ficha_id}`;
         }
         if (fase) {
