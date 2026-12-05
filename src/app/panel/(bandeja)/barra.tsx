@@ -36,6 +36,7 @@ const GRUPOS: { titulo: string | null; items: Item[] }[] = [
       { clave: "sin_agendar", texto: "Sin agendar llamada", href: "/panel?vista=sin_agendar", cuenta: "sin_agendar" },
       { clave: "agendadas", texto: "Llamadas agendadas", href: "/panel?vista=agendadas", cuenta: "agendadas" },
       { clave: "pre_reservados", texto: "Pre-reservados", href: "/panel?vista=pre_reservados", cuenta: "pre_reservados" },
+      { clave: "cobros", texto: "Calendario de cobros", href: "/panel/cobros" },
     ],
   },
   {
@@ -60,6 +61,7 @@ const GRUPOS: { titulo: string | null; items: Item[] }[] = [
 
 function activaClave(pathname: string, vista: string | null, ruta: string | null, via: string | null): string | null {
   if (pathname === "/panel") return vista ?? (ruta ? `ruta:${ruta}:${via ?? ""}` : "todos");
+  if (pathname.startsWith("/panel/cobros")) return "cobros";
   if (pathname.startsWith("/panel/estadisticas")) return "estadisticas";
   if (pathname.startsWith("/panel/errores")) return "errores";
   if (pathname.startsWith("/panel/videos")) return "videos";

@@ -23,6 +23,8 @@ import { definicion } from "@/formulario/datos";
 import { resumirLectura, textoTiempo } from "@/lib/lectura";
 import { etiquetaOrigen } from "@/formulario/campanas";
 import { Seguimiento, type DatosSeguimiento } from "./seguimiento";
+import { PlanPagos } from "./plan-pagos";
+import type { Cobro } from "@/lib/cobros";
 import { EnlacePreparacion, HerramientasFicha } from "../../ajax";
 import type { Almacenada, Ruta } from "@/formulario/tipos";
 
@@ -68,7 +70,9 @@ export default async function Ficha({
           select resultado, producto, importe_cents, forma_pago, edicion, motivo, nota from setter.resultados where ficha_id = ${id}) x) as resultado,
         coalesce((select jsonb_agg(n order by n.id desc) from (
           select id, texto, creado_at from setter.notas where ficha_id = ${id} order by id desc limit 100) n), '[]'::jsonb) as notas,
-        (select to_jsonb(pp) from (select completada_at, respuestas from setter.preparaciones where ficha_id = ${id}) pp) as preparacion`;
+        (select to_jsonb(pp) from (select completada_at, respuestas from setter.preparaciones where ficha_id = ${id}) pp) as preparacion,
+        coalesce((select jsonb_agg(c order by c.orden) from (
+          select id, ficha_id, concepto, orden, importe_cents, moneda, to_char(vence, 'YYYY-MM-DD') as vence, estado, pagado_at from setter.cobros where ficha_id = ${id}) c), '[]'::jsonb) as cobros`;
     const eventos = (extra.eventos as { tipo: string; creado_at: string }[]).map((e) => ({ ...e, creado_at: new Date(e.creado_at) }));
     const notas = (extra.notas as { texto: string; creado_at: string }[]).map((n) => ({ texto: n.texto, creado_at: new Date(n.creado_at) }));
     // Lectura de la guía en el visor (si la ha abierto): salen de la misma sesión del formulario.
@@ -76,10 +80,10 @@ export default async function Ficha({
       select paso, indice from setter.embudo_formulario
       where paso like 'leer%' and sesion = (select e.datos ->> 'sesion' from setter.eventos e
         where e.persona_id = ${r.persona_id} and e.tipo = 'formulario_enviado' and e.datos ->> 'sesion' is not null order by e.creado_at desc limit 1)`.catch(() => [])) as unknown as { paso: string; indice: number }[];
-    return { r, eventos, resultado: extra.resultado, notas, lectura: resumirLectura(lecturaFilas), preparacion: extra.preparacion as { completada_at: string | null; respuestas: Record<string, Almacenada> } | null };
+    return { r, eventos, resultado: extra.resultado, cobros: extra.cobros as Cobro[], notas, lectura: resumirLectura(lecturaFilas), preparacion: extra.preparacion as { completada_at: string | null; respuestas: Record<string, Almacenada> } | null };
   });
   if (!datos) notFound();
-  const { r, eventos, resultado, notas, preparacion, lectura } = datos;
+  const { r, eventos, resultado, notas, preparacion, lectura, cobros } = datos;
   const q = await searchParams;
   const aviso = q.error
     ? { tipo: "error" as const, texto: q.error.slice(0, 200) }
@@ -163,6 +167,11 @@ export default async function Ficha({
       )}
 
       <Seguimiento d={seguimiento} aviso={aviso} />
+
+      <details className="desplegable" id="plan-de-pagos" open={cobros.length > 0}>
+        <summary><h2>Plan de pagos</h2></summary>
+        <PlanPagos id={id} cobros={cobros} />
+      </details>
 
       <section className="bloque">
         <h2>Contacto</h2>

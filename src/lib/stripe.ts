@@ -5,6 +5,7 @@ import { registrarError } from "@/lib/errores";
 import { ErrorManyChat, enviarPropuesta, infoContacto, manychatConfigurado } from "@/lib/manychat";
 import { nombreSeguro, VENTANA_SEGURA_H } from "@/lib/propuestas";
 import { crearEnlaceReserva } from "@/lib/reservas";
+import { conciliarPago } from "@/lib/cobros";
 import { registrarResultado } from "@/lib/seguimiento";
 import { avisarAdmin, escaparHtml } from "@/lib/telegram";
 
@@ -192,8 +193,18 @@ export async function registrarPago(p: Pago): Promise<"nuevo" | "repetido"> {
       await registrarError("reservas", e, { paso: "crear enlace de reserva tras el pago", ficha: ficha.id as string });
     }
   }
+  // Si este pago coincide con un cobro del calendario de esa persona, se marca como cobrado.
+  let cobro = "";
+  if (persona && ficha) {
+    try {
+      const concepto = await conciliarPago(ficha.id as string, p.importeCents, p.moneda);
+      if (concepto) cobro = `\n📅 Marcado en el calendario de cobros: ${escaparHtml(concepto)}`;
+    } catch (e) {
+      await registrarError("panel", e, { paso: "conciliar el pago con el calendario de cobros", ficha: ficha.id as string });
+    }
+  }
   const quien = persona ? `<b>${escaparHtml(String(persona.nombre).slice(0, 60))}</b>` : `<b>${escaparHtml(email ?? "alguien sin email")}</b> (no está entre tus leads)`;
   const ficha_url = persona && ficha ? `\n${urlPanel()}/panel/lead/${ficha.id}` : "";
-  await avisarAdmin(`💳 Pago recibido de ${quien}: ${escaparHtml(euros(p.importeCents, p.moneda))}${p.descripcion ? ` · ${escaparHtml(p.descripcion.slice(0, 80))}` : ""}${reserva}${ficha_url}`).catch(() => false);
+  await avisarAdmin(`💳 Pago recibido de ${quien}: ${escaparHtml(euros(p.importeCents, p.moneda))}${p.descripcion ? ` · ${escaparHtml(p.descripcion.slice(0, 80))}` : ""}${reserva}${cobro}${ficha_url}`).catch(() => false);
   return "nuevo";
 }
