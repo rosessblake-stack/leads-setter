@@ -20,6 +20,7 @@ export async function GET() {
           count(*) filter (where fi.origen = 'sistema' and fi.reserva_at is null and f.ruta is distinct from 'asesoria' and fi.propuesta_estado in ('enviada', 'manual')
                              and fi.fase not in ('vendido', 'no_vendido', 'descartado'))::int as sin_agendar,
           count(*) filter (where fi.reserva_at is not null and fi.fase not in ('vendido', 'no_vendido', 'descartado'))::int as agendadas,
+          count(*) filter (where exists (select 1 from setter.oportunidades op where op.ficha_id = fi.id and op.producto = 'presencial' and op.estado in ('interesada', 'pre_reservada')))::int as interesados,
           count(*) filter (where fi.cierre_posible_nota ilike 'Pre-reservado%' and fi.fase not in ('vendido', 'no_vendido', 'descartado'))::int as pre_reservados,
           count(*) filter (where fi.origen = 'sistema' and fi.fase = 'vendido')::int as vendidos,
           count(*) filter (where fi.caso_exito)::int as casos_exito,

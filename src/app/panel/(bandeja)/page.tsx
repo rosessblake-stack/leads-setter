@@ -85,6 +85,8 @@ export default async function Lista({ searchParams }: { searchParams: Promise<Pa
     -- Una llamada agendada se ve siempre, también la de un cliente anterior que ha pedido hablar contigo.
     -- Pre-reservado: ha pagado una reserva mínima y tiene fechas guardadas, pero todavía no cuenta como venta.
     or (${f.vista}::text = 'pre_reservados' and fi.cierre_posible_nota ilike 'Pre-reservado%' and fi.fase not in ('vendido', 'no_vendido', 'descartado'))
+    -- Interesados en la formación presencial: tienen una siguiente venta abierta de ese producto (hayan comprado algo antes o no).
+    or (${f.vista}::text = 'interesados' and exists (select 1 from setter.oportunidades op where op.ficha_id = fi.id and op.producto = 'presencial' and op.estado in ('interesada', 'pre_reservada')))
     or (${f.vista}::text = 'agendadas' and fi.reserva_at is not null and fi.fase not in ('vendido', 'no_vendido', 'descartado'))
     or (fi.origen = 'sistema' and (
          (${f.vista}::text = 'sin_contactar' and ${SIN_CONTACTAR})

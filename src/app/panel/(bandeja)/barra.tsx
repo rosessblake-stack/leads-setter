@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-type ClaveCuenta = "todos" | "sin_contactar" | "por_enviar" | "sin_agendar" | "agendadas" | "pre_reservados" | "vendidos" | "no_vendidos" | "casos_exito" | "errores";
+type ClaveCuenta = "todos" | "sin_contactar" | "por_enviar" | "sin_agendar" | "agendadas" | "pre_reservados" | "interesados" | "vendidos" | "no_vendidos" | "casos_exito" | "errores";
 type Cuentas = Partial<Record<ClaveCuenta, number>> & { rutas?: Record<string, number> };
 
 const TIPOS = [
@@ -36,6 +36,7 @@ const GRUPOS: { titulo: string | null; items: Item[] }[] = [
       { clave: "sin_agendar", texto: "Sin agendar llamada", href: "/panel?vista=sin_agendar", cuenta: "sin_agendar" },
       { clave: "agendadas", texto: "Llamadas agendadas", href: "/panel?vista=agendadas", cuenta: "agendadas" },
       { clave: "pre_reservados", texto: "Pre-reservados", href: "/panel?vista=pre_reservados", cuenta: "pre_reservados" },
+      { clave: "interesados", texto: "Interesados en la presencial", href: "/panel?vista=interesados", cuenta: "interesados" },
       { clave: "cobros", texto: "Calendario de cobros", href: "/panel/cobros" },
     ],
   },
