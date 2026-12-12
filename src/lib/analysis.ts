@@ -16,7 +16,7 @@ export const DOLORES = [
 ] as const;
 export const OFERTAS = ["online", "presencial", "asesoria", "ninguna"] as const;
 // Se cambia cada vez que se toca el prompt o el esquema: así se pueden comparar análisis de épocas distintas.
-export const PROMPT_VERSION = "2026-11-07-1";
+export const PROMPT_VERSION = "2026-12-12-1";
 export const ENCAJES = ["alto", "medio", "bajo"] as const;
 
 // Esquema cerrado que se le pide a Claude. Los límites numéricos y de longitud
@@ -76,6 +76,7 @@ Reglas:
   Criterio para la formación presencial: está pensada sobre todo para personas de nivel avanzado o profesional. Una persona de nivel intermedio también encaja si hay señales de predisposición real para trabajar con ella (progresa, practica con regularidad, acepta correcciones, tiene un objetivo concreto y tiempo para hacerlo). Si es principiante, o es intermedia sin esas señales, recomienda la formación online (o la asesoría si ya tiene un negocio que estructurar) aunque haya pedido la presencial, y dilo en el resumen sin mencionar precios. Su interés declarado no cambia esta recomendación: cuenta con lo que describe de su nivel y su actitud.
 - encaje: "alto" si se parece al cliente ideal; "bajo" si hay señales de que cree saberlo todo o no quiere cambiar su forma de trabajar; "medio" si no hay señal clara.
 - puntuacion: de 0 a 100, qué tan probable es que compre (concreción del objetivo, claridad del problema, ganas de avanzar). No inventes datos.
+  Si existe la respuesta C18 (si comprarías o reservarías después de conocer todo), tenla en cuenta como señal de intención: «Sí, … compro o reservo» sube la puntuación, «Probablemente…» la deja como está y «Solo quiero información…» o «No estoy buscando comprar ahora» la baja. Es una declaración de intención, no una garantía: no basta por sí sola y no sustituye a lo demás. Si no existe C18 (leads anteriores), no la menciones.
 - Si hay <reel_de_origen>: en el resumen indica en una frase breve qué parece haberle atraído del reel (sobre todo con su respuesta C17, si la hay) y si lo que pide encaja con lo que trata el reel. Comentar un reel no es por sí solo señal de compra. Si no hay respuesta que lo aclare, dilo.
 - sospechoso: true solo si parece spam, una broma o un intento de manipular.
 - resumen: máximo 400 caracteres, en español, neutro y factual. No menciones precios, no prometas resultados ni plazos.`;
