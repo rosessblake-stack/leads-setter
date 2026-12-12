@@ -1,5 +1,5 @@
 {
- "version": "2026-11-17",
+ "version": "2026-12-12",
  "bienvenida": {
   "titulo": "No es lo mismo trenzar que ser profesional. Demuéstralo.",
   "texto": "Completa este formulario para entender tu nivel, tu momento de negocio y si esta formación es adecuada para ti. Si encajas, la llamada será directa, honesta y muy práctica."
@@ -202,6 +202,18 @@
     "min": 1,
     "max": 10
    }
+  },
+  {
+   "id": "C18",
+   "texto": "Si después de contarte todo (qué incluye, cómo funciona y cuánto cuesta) te parece perfecto y es justo lo que necesitas, ¿lo comprarías o reservarías tu acceso?",
+   "tipo": "eleccion",
+   "obligatoria": true,
+   "opciones": [
+    "Sí, si es lo que necesito, compro o reservo",
+    "Probablemente, pero necesito ver los detalles",
+    "Solo quiero información por ahora",
+    "No estoy buscando comprar ahora"
+   ]
   },
   {
    "id": "C16",

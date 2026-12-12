@@ -17,6 +17,7 @@ export const respuestasNoClaro: Respuestas = {
   C12: "500–1.000 €",
   C13: ["Nunca"],
   C15: 7,
+  C18: "Sí, si es lo que necesito, compro o reservo",
   C16: "La decido yo",
   N01: "Cobrar mejor",
   N05: "Mejorar mi técnica",

@@ -19,17 +19,17 @@ const ASES = "Asesoría 1:1 virtual";
 const NOCLARO = "No lo tengo claro, quiero que me orientes";
 
 describe("rutas y totales (con todas las condicionales visibles)", () => {
-  it("presencial = 46", () => {
-    expect(visibles(def, base(PRES, { V03: "Casi no" })).length).toBe(46);
+  it("presencial = 47", () => {
+    expect(visibles(def, base(PRES, { V03: "Casi no" })).length).toBe(47);
   });
-  it("online = 41", () => {
-    expect(visibles(def, base(ONLINE, { V03: "Casi no" })).length).toBe(41);
+  it("online = 42", () => {
+    expect(visibles(def, base(ONLINE, { V03: "Casi no" })).length).toBe(42);
   });
-  it("asesoría = 14 al empezar", () => {
-    expect(visibles(def, base(ASES)).length).toBe(14);
+  it("asesoría = 15 al empezar", () => {
+    expect(visibles(def, base(ASES)).length).toBe(15);
   });
-  it("no lo tengo claro = 32", () => {
-    expect(visibles(def, base(NOCLARO)).length).toBe(32);
+  it("no lo tengo claro = 33", () => {
+    expect(visibles(def, base(NOCLARO)).length).toBe(33);
   });
 
   it("cada ruta muestra solo sus módulos", () => {
@@ -44,7 +44,7 @@ describe("rutas y totales (con todas las condicionales visibles)", () => {
 
   it("asesoría: 14 preguntas al empezar y las otras 39 en la preparación tras el pago", () => {
     const inicial = visibles(def, base(ASES)).map((q) => q.id);
-    expect(inicial).toEqual(["C01", "C02", "C03", "C04", "C06", "C17", "C08", "C10", "C15", "A01", "A02", "A34", "A35", "A05"]);
+    expect(inicial).toEqual(["C01", "C02", "C03", "C04", "C06", "C17", "C08", "C10", "C15", "C18", "A01", "A02", "A34", "A35", "A05"]);
     const prep = visibles(def, {}, "preparacion", "asesoria").map((q) => q.id);
     expect(prep.length).toBe(38); // +1 (C14) si dice que ha invertido antes
     expect(prep).toContain("C12"); // ingresos: se pregunta después, no al entrar
@@ -168,7 +168,7 @@ describe("validación de respuestas", () => {
 const completoNoClaro: Respuestas = {
   C01: "Ana Pérez", C02: "Ana@Ejemplo.com", C03: "@Ana.Trenzas", C04: "https://instagram.com/ana.trenzas", C05: "Madrid, España",
   C06: NOCLARO, C07: "TikTok", C08: "1–3 años", C10: "1–5", C11: "Trenzo y estudio",
-  C12: "500–1.000 €", C13: ["Nunca"], C15: 7, C16: "La decido yo",
+  C12: "500–1.000 €", C13: ["Nunca"], C15: 7, C18: "Sí, si es lo que necesito, compro o reservo", C16: "La decido yo",
   N01: "Cobrar mejor", N05: "Mejorar mi técnica", N06: "En persona con corrección directa",
   B01: "Sola/o en casa", B03: { precio: "60", horas: "4" }, B04: "Por intuición", B05: "Dudo",
 };
@@ -188,6 +188,7 @@ describe("envío completo", () => {
     expect(s.respuestas.B03.valor).toEqual({ precio: 60, horas: 4 });
     expect(s.signals.urgencia).toBe(7);
     expect(s.signals.quien_decide).toBe("La decido yo");
+    expect(s.signals.intencion_compra).toBe("Sí, si es lo que necesito, compro o reservo");
     expect(s.signals.sugerencia_oferta).toBe("Formación presencial");
   });
 

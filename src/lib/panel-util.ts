@@ -163,12 +163,12 @@ export const ORDEN_LLAMADA: { paso: string; ids: string[] }[] = [
   { paso: "Su situación y nivel", ids: ["C08", "C10", "C12", "A02", "A03", "C13", "C14", "A36"] },
   { paso: "Dolores y dificultades", ids: ["T02", "T03", "S03", "S04", "N02", "N03", "N05"] },
   { paso: "Qué quiere comprar", ids: ["C06", "F01", "F02", "F03", "N08", "N09"] },
-  { paso: "Decisión, frenos y pago", ids: ["C15", "C16", "N07", "N10", "E02", "E03"] },
+  { paso: "Decisión, frenos y pago", ids: ["C15", "C18", "C16", "N07", "N10", "E02", "E03"] },
 ];
 // Sin estas no se debe cerrar la llamada: qué compra, cuánto gana, quién decide, urgencia, frenos y pago.
-export const IMPRESCINDIBLE_LLAMADA: ReadonlySet<string> = new Set(["C06", "C12", "C15", "C16", "N07", "E03", "A34"]);
+export const IMPRESCINDIBLE_LLAMADA: ReadonlySet<string> = new Set(["C06", "C12", "C15", "C18", "C16", "N07", "E03", "A34"]);
 export const CLAVE_LLAMADA: ReadonlySet<string> = new Set(ORDEN_LLAMADA.flatMap((p) => p.ids));
-export const CLAVE_SIGNAL: ReadonlySet<string> = new Set(["urgencia", "quien_decide", "primer_pago_mismo_dia", "inversion_previa"]);
+export const CLAVE_SIGNAL: ReadonlySet<string> = new Set(["urgencia", "intencion_compra", "quien_decide", "primer_pago_mismo_dia", "inversion_previa"]);
 
 export type ItemRespuesta = { id: string; pregunta: string; texto: string; clave: boolean; imprescindible: boolean };
 
@@ -217,6 +217,7 @@ export const ETIQUETA_EVENTO: Record<string, string> = {
 export const ETIQUETA_SIGNAL: Record<string, string> = {
   urgencia: "Urgencia",
   quien_decide: "Quién decide",
+  intencion_compra: "Intención de compra",
   primer_pago_mismo_dia: "Primer pago el mismo día",
   ingresos_mensuales: "Ingresos al mes",
   inversion_previa: "Inversión previa",

@@ -54,6 +54,7 @@ export function resumenDe(s: Solicitud, fichaId?: string): ResumenLead {
 function lineasSignals(sg: Partial<Signals>): string[] {
   const partes: string[] = [];
   if (sg.urgencia != null) partes.push(`urgencia ${sg.urgencia}/10`);
+  if (sg.intencion_compra) partes.push(`intención de compra: ${sg.intencion_compra}`);
   if (sg.quien_decide) partes.push(`decide: ${sg.quien_decide}`);
   if (sg.primer_pago_mismo_dia) partes.push(`primer pago el mismo día: ${sg.primer_pago_mismo_dia}`);
   if (sg.ingresos_mensuales) partes.push(`ingresos: ${sg.ingresos_mensuales}`);

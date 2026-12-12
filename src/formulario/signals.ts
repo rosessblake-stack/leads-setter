@@ -9,6 +9,7 @@ export type Signals = {
   ruta: Ruta;
   urgencia: number | null;
   quien_decide: string | null;
+  intencion_compra: string | null;
   primer_pago_mismo_dia: string | null;
   ingresos_mensuales: string | null;
   inversion_previa: string[] | null;
@@ -37,6 +38,7 @@ export function calcularSignals(ruta: Ruta, m: Mapa, reglas: ReglasOferta): Sign
     ruta,
     urgencia: typeof urg === "number" ? urg : null,
     quien_decide: texto(m, "C16"),
+    intencion_compra: texto(m, "C18"),
     primer_pago_mismo_dia: ruta === "presencial" || ruta === "online" ? texto(m, "E03") : null,
     ingresos_mensuales: texto(m, "C12"),
     inversion_previa: Array.isArray(inv) ? inv : null,
